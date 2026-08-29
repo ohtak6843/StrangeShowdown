@@ -64,6 +64,7 @@ private:
 	static void HandleStartGame(SessionPtr session, const Common::CSStartGame& packet);
 	static void HandleUseItem(SessionPtr session, const Common::CSUseItem& packet);
 	static void HandlePickItem(SessionPtr session, const Common::CSPickItem& packet);
+	static void HandleInteractMapObject(SessionPtr session, const Common::CSInteractMapObject& packet);
 
 	// --
 	// dynamic handler

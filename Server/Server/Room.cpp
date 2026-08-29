@@ -17,6 +17,7 @@ void Room::HandleCreateRoom(const uint32 roomID, const SessionPtr session, const
 	_password = packet.password;
 	_hostID = 0;
 	_state = RoomState::LOBBY;
+	_podiumGold = 0.0f;
 }
 
 void Room::HandleJoinRoom(const SessionPtr session, const Common::CSJoinRoom& packet)
@@ -256,6 +257,18 @@ void Room::OnTurnEnded()
 	std::println("Turn {} ended. Next turn will start in {} seconds.", _currentTurn, _turnTime);
 #endif // DEBUG
 
+}
+
+void Room::UsedGoldForPodium(const float gold)
+{
+	_podiumGold += gold * Common::MapConstants::PodiumGatheringGold;
+}
+
+float Room::GetPodiumGold()
+{
+	auto gold{ _podiumGold };
+	_podiumGold = 0.0f;
+	return gold;
 }
 
 void Room::HandleUseItem(const SessionPtr session, const Common::CSUseItem& packet)

@@ -82,6 +82,14 @@ void PacketHandler::Init()
 		}
 	);
 
+	RegisterHandler<Common::CSInteractMapObject>(
+		Common::PacketType::CS_INTERACT_MAP_OBJECT,
+		[](SessionPtr session, const auto& packet)
+		{
+			HandleInteractMapObject(session, packet);
+		}
+	);
+
 	// dynamic handler µî·Ï
 
 	RegisterDynamicHandler<Common::CSChat>(
@@ -91,6 +99,7 @@ void PacketHandler::Init()
 			HandleChat(session, packet, payload, payload_size);
 		}
 	);
+
 
 }
 
@@ -172,6 +181,14 @@ void PacketHandler::HandlePickItem(SessionPtr session, const Common::CSPickItem&
 	}
 }
 
+void PacketHandler::HandleInteractMapObject(SessionPtr session, const Common::CSInteractMapObject& packet)
+{
+	if (auto player{ session->GetPlayer() }; nullptr != player)
+	{
+		player->HandleInteractMapObject(packet);
+	}
+}
+
 void PacketHandler::HandleChat(SessionPtr session, const Common::CSChat& packet, const uint8* payload, const uint16 payload_size)
 {
 	if (auto room{ session->GetRoom() }; nullptr != room)
@@ -179,3 +196,4 @@ void PacketHandler::HandleChat(SessionPtr session, const Common::CSChat& packet,
 		room->HandleChat(session, packet, payload, payload_size);
 	}
 }
+

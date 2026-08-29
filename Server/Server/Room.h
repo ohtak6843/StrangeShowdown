@@ -50,6 +50,11 @@ public:
 	void ChangeRoomState(const RoomState state);
 	void OnTurnEnded();
 
+	// 맵 오브젝트로 골드 사용 시 헌금함에 골드를 축적함.
+	void UsedGoldForPodium(const float gold);
+
+	// 헌금함에 축적된 골드를 가져오고, 축적된 골드는 0으로 초기화함.
+	float GetPodiumGold();
 
 	// --
 	// network method
@@ -116,6 +121,7 @@ private:
 	uint32 _hostID{ 0 };
 	uint32 _currentId{ 1 };
 	uint8 _currentTurn{ 0 };
+	float _podiumGold{ 0.0f };
 	
 
 	// constants

@@ -364,6 +364,14 @@ void USTGameInstance::MovePlayer(const FVector Location, const FRotator Rotator,
 	SendPacket(Packet);
 }
 
+void USTGameInstance::InteractMapObject(const Common::MapObjectType Type)
+{
+	Common::CSInteractMapObject InteractPacket{ Type };
+	auto Packet{ STSerializer::Serialize(InteractPacket) };
+	SendPacket(Packet);
+	UE_LOG(LogTemp, Log, TEXT("InteractMapObject called: Type=%d"), static_cast<uint32>(Type));
+}
+
 void USTGameInstance::DevGetRoomList()
 {
 	GetRoomList();

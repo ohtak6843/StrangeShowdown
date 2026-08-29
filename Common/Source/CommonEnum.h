@@ -71,6 +71,13 @@ enum class ObjectType : uint8
 	PickUpUItem
 };
 
+enum class MapObjectType : uint8
+{
+	BankVault,
+	ChurchOldPodium,
+	BarTable,
+	StationSignPost
+};
 
 
 COMMON_END

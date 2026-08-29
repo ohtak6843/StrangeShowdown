@@ -4,6 +4,7 @@
 #include "Actor/MapObject/STMapObjectBase.h"
 #include "Character/Player/STLocalPlayer.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/STGameInstance.h"
 
 // Sets default values
 ASTMapObjectBase::ASTMapObjectBase()
@@ -67,6 +68,10 @@ void ASTMapObjectBase::Tick(float DeltaTime)
 void ASTMapObjectBase::Interact_Implementation(APawn* Interactor)
 {
 	// 서버 패킷 송신
+	UE_LOG(LogTemp, Warning, TEXT("Interacted with MapObject Type: %d"), static_cast<uint32>(MapObjectType));
+
+	auto ChangedType = static_cast<Common::MapObjectType>(MapObjectType);
+	Cast<USTGameInstance>(GWorld->GetGameInstance())->InteractMapObject(ChangedType);
 }
 
 void ASTMapObjectBase::HandleBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

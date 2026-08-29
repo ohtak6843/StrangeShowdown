@@ -69,11 +69,12 @@ enum class PacketType : uint16
 
 	SC_USE_ITEM,
 	CS_USE_ITEM,
-
-	SC_DAMAGE,
+	
 	SC_STATUS_UPDATE,
 	
 	SC_SET_TURN,
+
+	CS_INTERACT_MAP_OBJECT,
 
 };
 
@@ -542,6 +543,23 @@ struct SCSetTurn : Header
 		Header{ sizeof(SCSetTurn), PacketType::SC_SET_TURN },
 		turn{ in_turn },
 		time{ in_time }
+	{
+	}
+};
+
+// CSInteractMapObject
+// Param:
+//  MapObjectType mapObjectType
+// Brief:
+//  클라이언트가 맵 오브젝트와 상호작용 요청
+struct CSInteractMapObject : Header
+{
+	MapObjectType objectType{};
+
+	CSInteractMapObject() = default;
+	CSInteractMapObject(const MapObjectType in_objectType) :
+		Header{ sizeof(CSInteractMapObject), PacketType::CS_INTERACT_MAP_OBJECT },
+		objectType{ in_objectType }
 	{
 	}
 };

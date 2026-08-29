@@ -105,11 +105,8 @@ enum class EItemType : uint32
 UENUM()
 enum class EMapObjectType : uint32
 {
-	BankVault										UMETA(DisplayName = "BankVault"),
-
-	ChurchOldPodium									UMETA(DisplayName = "ChurchOldPodium"),
-
-	BarTable										UMETA(DisplayName = "BarTable"),
-
-	StationSignPost									UMETA(DisplayName = "StationSignPost"),
+	BankVault = Common::MapObjectType::BankVault				UMETA(DisplayName = "BankVault"),
+	ChurchOldPodium = Common::MapObjectType::ChurchOldPodium	UMETA(DisplayName = "ChurchOldPodium"),
+	BarTable = Common::MapObjectType::BarTable					UMETA(DisplayName = "BarTable"),
+	StationSignPost = Common::MapObjectType::StationSignPost	UMETA(DisplayName = "StationSignPost"),
 };

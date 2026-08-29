@@ -28,12 +28,12 @@ namespace PlayerConstants
 	constexpr float			MaxHp{ 100.f };
 	constexpr float  		Hp{ 100.f };
 	constexpr float 		MaxStamina{ 5.f };
-	constexpr float 		Stamina{ 1.f };
+	constexpr float 		Stamina{ 2.f }; // ¼öÁ¤
 	constexpr float 		MaxBullet{};
 	constexpr float 		Bullet{};
 	constexpr float 		Attack{ 10.f };
-	constexpr float 		Speed{ 500.f }; // cmps
-	constexpr float 		Gold{ 0.f };
+	constexpr float 		Speed{ 500.f }; // cm/s
+	constexpr float 		Gold{ 100.f }; // ¼öÁ¤
 	constexpr float 		Armor{ 0.f };
 
 	constexpr Vec3f			LobbyPos{ -574.66f, 50.63f, 130.41f };
@@ -66,10 +66,34 @@ namespace ItemConstants
 
 namespace MapConstants
 {
+	// bank
 	constexpr float BankX{ 0.f };
 	constexpr float BankY{ 0.f };
 	constexpr float BankWidth{ 1000.f };
 	constexpr float BankHeight{ 1000.f };
+	
+	constexpr float VaultGoldCost{ 15.f };
+	constexpr float VaultStaminaCost{ 1.f };
+	constexpr float VaultRewardGold{ 25.f };
+	constexpr float VaultRewardTime{ 20.f }; // seconds todo: ¼öÁ¤µÊ
+
+	// church
+	constexpr float PodiumStaminaCost{ 1.f };
+	constexpr float PodiumGatheringGold{ 0.2f }; // È®·ü
+
+	constexpr float BarTableGoldCost{ 10.f };
+	constexpr float BarTableRewardBullet{ 1.f };	
+	constexpr float BarTableRewardStamina{ 1.f };
+
+	constexpr float SignPostGoldCost{ 1.f };
+	constexpr float SignPostStaminaCost{ 1.f };
+	constexpr float SignPostHealthMin{ -10.f };
+	constexpr float SignPostHealthMax{ 10.f };
+	constexpr float SignPostStaminaMin{ -3.f };
+	constexpr float SignPostStaminaMax{ 3.f };
+
+
+
 }
 
 namespace GameConstants

@@ -114,17 +114,12 @@ public:
 	void ChangeWorld(const FText& Level);
 
 	void Chat(const FText& Message);
-
 	void Ready(const bool Value);
-
 	void StartGame();
-	
 	void UseItem(const uint64 TargetID, const Common::ItemType ItemID);
-
 	void PickUpItem(const Common::ItemType ItemID);
-
 	void MovePlayer(const FVector Location, const FRotator Rotator, const uint8 Flag);
-
+	void InteractMapObject(const Common::MapObjectType Type);
 
 
 

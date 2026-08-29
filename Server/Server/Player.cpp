@@ -43,6 +43,7 @@ void Player::Clear()
 	_ready = false;
 	_inventory.fill(0);
 	_status = {};
+	_isUsedRepentance = false;
 }
 
 void Player::ChangePlayerType(const Common::PlayerType type, const bool clear)
@@ -161,15 +162,7 @@ void Player::ApplyItemEffect(const Common::CSUseItem packet, const PlayerPtr tar
 
 			const auto& target_status{ target->GetStatus() };
 			auto target_id{ target->GetObjectId() };
-			Common::SCStatusUpdate status_update_packet{
-				target_id,
-				target_status.hp,
-				target_status.stamina,
-				target_status.bullet,
-				target_status.gold,
-				target_status.armor
-			};
-			room->Broadcast(status_update_packet);
+			target->BroadcastStatusUpdate();
 
 		}
 		break;
@@ -225,15 +218,7 @@ void Player::ApplyItemEffect(const Common::CSUseItem packet, const PlayerPtr tar
 	}
 
 	// 스탯 업데이트 패킷 전달
-	Common::SCStatusUpdate status_update_packet{
-		my_id,
-		_status.hp,
-		_status.stamina,
-		_status.bullet,
-		_status.gold,
-		_status.armor
-	};
-	room->Broadcast(status_update_packet);
+	BroadcastStatusUpdate();
 
 }
 
@@ -276,6 +261,188 @@ void Player::TakeDamage(const float damage)
 	}
 }
 
+void Player::InteractVault()
+{
+	// 금고 사용효과 2
+	// 조건 검사
+	if (_status.gold >= Common::MapConstants::VaultGoldCost &&
+		_status.stamina >= Common::MapConstants::VaultStaminaCost)
+	{
+		// 금고 사용
+		_status.gold -= Common::MapConstants::VaultGoldCost;
+		_status.stamina -= Common::MapConstants::VaultStaminaCost;
+
+		// 2분 후 25골드 지급
+		if (auto room{ _room.lock() }; nullptr != room)
+		{
+			// 2분(120초) 후 골드 지급하는 지연 작업 생성
+			Job delayedJob{
+				[this]()
+				{
+					_status.gold += Common::MapConstants::VaultRewardGold;
+#ifdef DEBUG
+					std::println("Player {} received {} gold from the vault.", GetObjectId(), Common::MapConstants::VaultRewardGold);
+#endif // DEBUG
+				}
+			};
+			room->UsedGoldForPodium(Common::MapConstants::VaultRewardGold);
+			room->PushDelayedJob(delayedJob, Common::MapConstants::VaultRewardTime); // 120초 = 2분
+		}
+
+		BroadcastStatusUpdate();
+	}
+	else
+	{
+#ifdef DEBUG
+		std::println("Player {} did not receive gold from the vault.", GetObjectId());
+#endif // DEBUG
+	}
+}
+
+void Player::InteractPodium()
+{
+	if (_status.stamina >= Common::MapConstants::PodiumStaminaCost &&
+		false == _isUsedRepentance)
+	{
+		_status.stamina -= Common::MapConstants::PodiumStaminaCost;
+		_isUsedRepentance = true;
+		
+		float gold{};
+		if (auto room{ _room.lock() }; nullptr != room)
+		{
+			gold = room->GetPodiumGold();
+			_status.gold += gold;
+		}
+
+#ifdef DEBUG
+		std::println("Player {} received {} gold from the podium.", GetObjectId(), gold);
+#endif // DEBUG
+
+		BroadcastStatusUpdate();
+	}
+	else
+	{
+#ifdef DEBUG
+		std::println("Player {} did not receive gold from the podium.", GetObjectId());
+#endif // DEBUG
+	}
+}
+
+void Player::InteractBarTable()
+{
+	// 바 테이블 사용효과
+	// 조건 검사
+	if (_status.gold >= Common::MapConstants::BarTableGoldCost)
+	{
+		// 바 테이블 사용
+		_status.gold -= Common::MapConstants::BarTableGoldCost;
+		_status.bullet += Common::MapConstants::BarTableRewardBullet;
+		_status.stamina += Common::MapConstants::BarTableRewardStamina;
+
+		if (auto room{ _room.lock() }; nullptr != room)
+		{
+			room->UsedGoldForPodium(Common::MapConstants::BarTableGoldCost);
+		}
+
+#ifdef DEBUG
+		std::println("Player {} received {} bullet from the bartable.", GetObjectId(), Common::MapConstants::BarTableRewardStamina);
+#endif // DEBUG
+
+		BroadcastStatusUpdate();
+	}
+	else
+	{
+#ifdef DEBUG
+		std::println("Player {} did not receive bullets from the bar table.", GetObjectId());
+#endif // DEBUG
+	}
+}
+
+void Player::InteractSignPost()
+{
+	// 조건 검사 - 골드 및 스테미너 비용 확인
+	if (_status.gold >= Common::MapConstants::SignPostGoldCost &&
+		_status.stamina >= Common::MapConstants::SignPostStaminaCost)
+	{
+		// 간판 사용 - 비용 감소
+		_status.gold -= Common::MapConstants::SignPostGoldCost;
+		_status.stamina -= Common::MapConstants::SignPostStaminaCost;
+
+		// 3가지 무작위 효과 중 1가지 선택
+		int random_effect{ rand() % 3 };
+
+		switch (random_effect)
+		{
+			case 0:
+			{
+				// 체력 변화 (-10 ~ +10)
+				float hp_delta{ (rand() % 21 - 10) * 1.f };
+				_status.hp += hp_delta;
+
+#ifdef DEBUG
+				std::println("Player {} received hp change: {}.", GetObjectId(), hp_delta);
+#endif // DEBUG
+			}
+			break;
+
+			case 1:
+			{
+				// 스테미너 변화 (-3 ~ +3)
+				float stamina_delta{ (rand() % 7 - 3) * 1.f };
+				_status.stamina += stamina_delta;
+
+#ifdef DEBUG
+				std::println("Player {} received stamina change: {}.", GetObjectId(), stamina_delta);
+#endif // DEBUG
+			}
+			break;
+
+			case 2:
+			{
+				// 총알 1발 장전
+				_status.bullet += 1;
+
+#ifdef DEBUG
+				std::println("Player {} received 1 bullet from the sign post.", GetObjectId());
+#endif // DEBUG
+			}
+			break;
+
+			default:
+				break;
+		}
+
+		if (auto room{ _room.lock() }; nullptr != room)
+		{
+			room->UsedGoldForPodium(Common::MapConstants::SignPostGoldCost);
+		}
+
+		BroadcastStatusUpdate();
+	}
+	else
+	{
+#ifdef DEBUG
+		std::println("Player {} did not use the sign post.", GetObjectId());
+#endif // DEBUG
+	}
+}
+
+void Player::BroadcastStatusUpdate()
+{
+	Common::SCStatusUpdate status_update_packet{
+		GetObjectId(),
+		_status.hp,
+		_status.stamina,
+		_status.bullet,
+		_status.gold,
+		_status.armor
+	};
+	if (auto room{ _room.lock() }; nullptr != room)
+	{
+		room->Broadcast(status_update_packet);
+	}
+}
+
 void Player::HandleMove(const Common::CSMovePlayer& packet)
 {
 	_position = packet.pos;
@@ -303,6 +470,45 @@ void Player::HandlePickItem(const Common::CSPickItem& packet)
 	++_inventory[static_cast<size_t>(packet.itemType)];
 
 	// std::println("Player {} picked up item {}, new count: {}", _ownerSession->GetSessionID(), static_cast<int>(packet.itemType), _inventory[static_cast<size_t>(packet.itemType)]);
+}
+
+void Player::HandleInteractMapObject(const Common::CSInteractMapObject& packet)
+{
+	std::println("Player {} interacted with map object {}.", GetObjectId(), static_cast<int>(packet.objectType));
+	switch (packet.objectType)
+	{
+		case Common::MapObjectType::BankVault:
+		{
+			// 금고 상호작용 처리
+			std::println("Player {} is interacting with the Bank Vault.", GetObjectId());
+			InteractVault();
+		}
+		break;
+		case Common::MapObjectType::ChurchOldPodium:
+		{
+			// 교회 구식 연단 상호작용 처리
+			std::println("Player {} is interacting with the Church Old Podium.", GetObjectId());
+			InteractPodium();
+		}
+		break;
+		case Common::MapObjectType::BarTable:
+		{
+			// 바 테이블 상호작용 처리
+			std::println("Player {} is interacting with the Bar Table.", GetObjectId());
+			InteractBarTable();
+		}
+		break;
+		case Common::MapObjectType::StationSignPost:
+		{
+			// 역 간판 상호작용 처리
+			std::println("Player {} is interacting with the Station Sign Post.", GetObjectId());
+			InteractSignPost();
+		}
+		break;
+	default:
+		break;
+	}
+
 }
 
 int Player::GetItemCount(const Common::ItemType item_type) const
