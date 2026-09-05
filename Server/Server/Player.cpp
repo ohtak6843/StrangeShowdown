@@ -230,15 +230,23 @@ void Player::TakeDamage(const float damage)
 	// 체력이 0이 되었을떄 유령 플레이어 생성
 	if (_status.hp <= std::numeric_limits<float>::epsilon())
 	{
+		auto room{ _room.lock() };
+		if (nullptr == room)
+		{
+			return;
+		}
+
 		ChangePlayerType(Common::PlayerType::Ghost, false);
+		
+		// 게임 종료 조건 확인
+		if (room->TryGameEnd())
+		{
+			return;
+		}
 		
 		// 기존 플레이어 제거 패킷 전송
 		Common::SCDespawnPlayer despawn_packet{ my_id };
-		auto room{ _room.lock() };
-		if (nullptr != room)
-		{
-			room->Broadcast(despawn_packet);
-		}
+		room->Broadcast(despawn_packet);
 
 		// 새로이 유령 플레이어 생성 패킷 전송
 		Common::SCSpawnPlayer spawn_packet{
@@ -254,10 +262,7 @@ void Player::TakeDamage(const float damage)
 
 #endif // DEBUG
 
-		if (nullptr != room)
-		{
-			room->Broadcast(spawn_packet);
-		}
+		room->Broadcast(spawn_packet);
 	}
 }
 

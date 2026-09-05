@@ -245,6 +245,12 @@ void USTGameInstance::HandleUseItem(const Common::SCUseItem& Packet)
 	UE_LOG(LogTemp, Log, TEXT("Use ID=%d, Use Item: target ID=%d, ItemID=%d"), Packet.id, Packet.targetID, static_cast<uint32>(Packet.itemType));
 }
 
+void USTGameInstance::HandleEndGame(const Common::SCEndGame& Packet)
+{
+	DataManager->HandleEndGame(Packet);
+	UE_LOG(LogTemp, Log, TEXT("End Game: WinnerID=%d"), Packet.playerID);
+}
+
 void USTGameInstance::GetRoomList()
 {
 	Common::CSGetRoomList GetRoomListPacket{};

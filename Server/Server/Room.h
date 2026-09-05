@@ -56,6 +56,8 @@ public:
 	// 헌금함에 축적된 골드를 가져오고, 축적된 골드는 0으로 초기화함.
 	float GetPodiumGold();
 
+	bool TryGameEnd();
+
 	// --
 	// network method
 	// -- 
@@ -109,7 +111,7 @@ private:
 	// Content
 	// --
 private:
-	// 현재 방에 있는 플레이어 수
+	// 현재 방에 있는 플레이어 object_id : player map
 	std::unordered_map<uint64, std::shared_ptr<Player>> _players{};
 	std::unordered_map<uint32, std::shared_ptr<Object>> _objects{};
 

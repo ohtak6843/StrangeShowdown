@@ -34,6 +34,7 @@ private:
 	void HandleUseItem(const Common::SCUseItem& Packet);
 	void HandleStatusUpdate(const Common::SCStatusUpdate& Packet);
 	void HandleSetTurn(const Common::SCSetTurn& Packet);
+	void HandleEndGame(const Common::SCEndGame& Packet);
 
 
 	// 가변 크기 핸들러

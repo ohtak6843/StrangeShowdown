@@ -77,6 +77,7 @@ public:
 	void HandleUseItem(const Common::SCUseItem& Packet);
 	void HandleStatusUpdate(const Common::SCStatusUpdate& Packet);
 	void HandleSetTurn(const Common::SCSetTurn& Packet);
+	void HandleEndGame(const Common::SCEndGame& Packet);
 
 	// 동적
 	//void HandleGiveRoomList(const Common::SCGiveRoomList& Packet, const uint8* PayloadPtr, const uint16 PayloadSize);
@@ -96,8 +97,9 @@ private:
 	void RefreshPlayers();
 	// 본인 플레이어를 호스트 플레이어로 변경
 	void InitController();
-	// 레벨이 로드 완료된 후 본인의 플레이어 객체를 가져오는 함수
-	void GetMyPlayer();
+	// 본인의 플레이어 객체를 가져오는 함수
+	//  Initalize: 객체 초기화 여부
+	void GetMyPlayer(const bool Initalize = false);
 
 
 	// --

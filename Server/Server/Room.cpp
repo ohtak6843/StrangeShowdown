@@ -271,6 +271,42 @@ float Room::GetPodiumGold()
 	return gold;
 }
 
+bool Room::TryGameEnd()
+{
+	uint32 player_count{ 0 };
+	uint32 winner_player_id{ 0 };
+
+	// _players 순회해서 PlayerType::Player 상태의 플레이어를 찾음
+	for (const auto& [player_id, player] : _players)
+	{
+		if (nullptr == player)
+		{
+			continue;
+		}
+
+		if (Common::PlayerType::Player == player->GetType())
+		{
+			++player_count;
+			winner_player_id = player_id;
+		}
+	}
+
+	// 단 하나의 플레이어만 남아있는 경우 게임 종료
+	if (1 == player_count)
+	{
+		Common::SCEndGame end_game_packet{ winner_player_id };
+		Broadcast(end_game_packet);
+
+#ifdef DEBUG
+		std::println("Game ended. Winner: Player {}", winner_player_id);
+#endif // DEBUG
+
+		return true;
+	}
+
+	return false;
+}
+
 void Room::HandleUseItem(const SessionPtr session, const Common::CSUseItem& packet)
 {
 	// 예외 처리

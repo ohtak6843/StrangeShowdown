@@ -130,6 +130,14 @@ STPacketHandler::STPacketHandler()
 			HandleSetTurn(Packet);
 		}
 	);
+
+	RegisterHandler<Common::SCEndGame>(
+		Common::PacketType::SC_END_GAME,
+		[this](const auto& Packet)
+		{
+			HandleEndGame(Packet);
+		}
+	);
 }
 
 STPacketHandler::~STPacketHandler()
@@ -218,8 +226,10 @@ void STPacketHandler::HandleStatusUpdate(const Common::SCStatusUpdate& Packet)
 
 void STPacketHandler::HandleSetTurn(const Common::SCSetTurn& Packet)
 {
-	if (nullptr != GameInstance)
-	{
-		GameInstance->HandleSetTurn(Packet);
-	}
+	GameInstance->HandleSetTurn(Packet);
+}
+
+void STPacketHandler::HandleEndGame(const Common::SCEndGame& Packet)
+{
+	GameInstance->HandleEndGame(Packet);
 }

@@ -22,6 +22,7 @@
 
 #include "Kismet/GameplayStatics.h"
 #include "Interface/STControllerHUDInterface.h"
+#include "Prop/VictoryCamera.h"
 
 #include "Engine/DamageEvents.h"
 
@@ -364,11 +365,39 @@ void USTDataManager::HandleSetTurn(const Common::SCSetTurn& Packet)
 		}
 	}
 }
+
+void USTDataManager::HandleEndGame(const Common::SCEndGame& Packet)
+{
+	
+	auto PlayerInfoPtr{ GetPlayerInfo(Packet.playerID) };
+	if (nullptr == PlayerInfoPtr)
+	{
+		UE_LOG(LogTemp, Log, TEXT("PlayerInfoPtr is nullptr for ID: %llu"), Packet.playerID);
+		return;
+	}
+	
+	// 오류 방지: 본인 플레이어를 가져옴.
+	GetMyPlayer();
+
+	auto PlayerPtr{ PlayerInfoPtr->Player.Get() };
+	if (nullptr == PlayerPtr)
+	{
+		UE_LOG(LogTemp, Log, TEXT("PlayerPtr is nullptr for ID: %llu"), Packet.playerID);
+		return;
+	}
+
+	// 엔딩 카메라 생성 밀 실행
+	const auto& PlayerTransform{ PlayerPtr->GetActorTransform() };
+	auto EndCamera{ GetWorld()->SpawnActor<AVictoryCamera>() };
+	EndCamera->SetActorTransform(PlayerTransform);
+	EndCamera->StartArcSwing(PlayerPtr);
+}
+
 void USTDataManager::OnLevelChanged()
 {
 	// RefreshPlayers();
 	InitController();
-	GetMyPlayer();
+	GetMyPlayer(true);
 }
 
 void USTDataManager::RefreshPlayers()
@@ -436,8 +465,9 @@ void USTDataManager::InitController()
 	}
 }
 
-void USTDataManager::GetMyPlayer()
+void USTDataManager::GetMyPlayer(const bool Initalize)
 {
+
 	// 플레이어 폰 가져오기
 	APawn* Pawn{ UGameplayStatics::GetPlayerPawn(GetWorld(), 0) };
 	if (nullptr == Pawn)
@@ -456,8 +486,12 @@ void USTDataManager::GetMyPlayer()
 			UE_LOG(LogTemp, Warning, TEXT("PlayerPawn is not of type ASTLocalPlayer. Cannot get player."));
 			return;
 		}
+
 		MyPlayerInfo.Player = Player;
-		Player->Init();
+		if (true == Initalize)
+		{
+			Player->Init();
+		}
 	}
 	else
 	{
@@ -470,6 +504,7 @@ void USTDataManager::GetMyPlayer()
 		}
 		MyPlayerInfo.Player = Player;
 	}
+	UE_LOG(LogTemp, Warning, TEXT("Got My Player"));
 }
 
 FPlayerInfo* USTDataManager::GetPlayerInfo(const uint64 ID)
@@ -477,6 +512,10 @@ FPlayerInfo* USTDataManager::GetPlayerInfo(const uint64 ID)
 	if (auto* InfoPtr{ PlayerInfoMap.Find(ID) })
 	{
 		return InfoPtr;
+	}
+	if (ID == MyPlayerInfo.ID)
+	{
+		return &MyPlayerInfo;
 	}
 	return nullptr;
 }

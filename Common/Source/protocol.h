@@ -76,6 +76,8 @@ enum class PacketType : uint16
 
 	CS_INTERACT_MAP_OBJECT,
 
+	SC_END_GAME,
+
 };
 
 
@@ -560,6 +562,23 @@ struct CSInteractMapObject : Header
 	CSInteractMapObject(const MapObjectType in_objectType) :
 		Header{ sizeof(CSInteractMapObject), PacketType::CS_INTERACT_MAP_OBJECT },
 		objectType{ in_objectType }
+	{
+	}
+};
+
+// SCEndGame
+// Param:
+//  uint32 winnerPlayerID
+// Brief:
+//  게임 종료를 알리는 패킷. 게임에 승리한 플레이어의 아이디를 전달한다.
+struct SCEndGame : Header
+{
+	uint32 playerID{};
+
+	SCEndGame() = default;
+	SCEndGame(const uint32 in_playerID) :
+		Header{ sizeof(SCEndGame), PacketType::SC_END_GAME },
+		playerID{ in_playerID }
 	{
 	}
 };
