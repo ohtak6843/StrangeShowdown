@@ -122,7 +122,8 @@ void PacketHandler::HandlePacket(SessionPtr session, const RecvBuffer& buffer)
 
 void PacketHandler::HandleMovePlayer(SessionPtr session, const Common::CSMovePlayer& packet)
 {
-	if (auto player{ session->GetPlayer() }; nullptr != player)
+	auto player{ session->GetPlayer().lock() };
+	if (nullptr != player)
 	{
 		player->HandleMove(packet);
 	}
@@ -151,7 +152,8 @@ void PacketHandler::HandleJoinRoom(SessionPtr session, const Common::CSJoinRoom&
 
 void PacketHandler::HandleReady(SessionPtr session, const Common::CSReady& packet)
 {
-	if (auto room{ session->GetRoom() }; nullptr != room)
+	auto room{ session->GetRoom().lock() };
+	if (nullptr != room)
 	{
 		room->HandleReady(session, packet);
 	}
@@ -159,7 +161,8 @@ void PacketHandler::HandleReady(SessionPtr session, const Common::CSReady& packe
 
 void PacketHandler::HandleStartGame(SessionPtr session, const Common::CSStartGame& packet)
 {
-	if (auto room{ session->GetRoom() }; nullptr != room)
+	auto room{ session->GetRoom().lock() };
+	if (nullptr != room)
 	{
 		room->HandleStart(session);
 	}
@@ -167,7 +170,8 @@ void PacketHandler::HandleStartGame(SessionPtr session, const Common::CSStartGam
 
 void PacketHandler::HandleUseItem(SessionPtr session, const Common::CSUseItem& packet)
 {
-	if (auto room{ session->GetRoom() }; nullptr != room)
+	auto room{ session->GetRoom().lock() };
+	if (nullptr != room)
 	{
 		room->HandleUseItem(session, packet);
 	}
@@ -175,7 +179,8 @@ void PacketHandler::HandleUseItem(SessionPtr session, const Common::CSUseItem& p
 
 void PacketHandler::HandlePickItem(SessionPtr session, const Common::CSPickItem& packet)
 {
-	if (auto player{ session->GetPlayer() }; nullptr != player)
+	auto player{ session->GetPlayer().lock() };
+	if (nullptr != player)
 	{
 		player->HandlePickItem(packet);
 	}
@@ -183,7 +188,8 @@ void PacketHandler::HandlePickItem(SessionPtr session, const Common::CSPickItem&
 
 void PacketHandler::HandleInteractMapObject(SessionPtr session, const Common::CSInteractMapObject& packet)
 {
-	if (auto player{ session->GetPlayer() }; nullptr != player)
+	auto player{ session->GetPlayer().lock() };
+	if (nullptr != player)
 	{
 		player->HandleInteractMapObject(packet);
 	}
@@ -191,7 +197,8 @@ void PacketHandler::HandleInteractMapObject(SessionPtr session, const Common::CS
 
 void PacketHandler::HandleChat(SessionPtr session, const Common::CSChat& packet, const uint8* payload, const uint16 payload_size)
 {
-	if (auto room{ session->GetRoom() }; nullptr != room)
+	auto room{ session->GetRoom().lock() };
+	if (nullptr != room)
 	{
 		room->HandleChat(session, packet, payload, payload_size);
 	}

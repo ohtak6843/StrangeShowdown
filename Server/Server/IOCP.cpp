@@ -156,14 +156,6 @@ void IOCP::WorkerThread()
 			// 클라이언트 정상 종료
 			Session* session{ reinterpret_cast<Session*>(ul_session) };
 			session->OnRecvCompleted(io_size);
-
-			// 세션에 소속한 방 잡큐에 작업이 있을 경우 실행
-			// todo: thread unsafe
-			auto room{ session->GetRoom() };
-			if (nullptr != room)
-			{
-				room->Update();
-			}
 		}
 		break;
 

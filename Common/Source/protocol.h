@@ -66,6 +66,7 @@ enum class PacketType : uint16
 	// --
 
 	CS_PICK_ITEM,
+	SC_SPAWN_ITEM,
 
 	SC_USE_ITEM,
 	CS_USE_ITEM,
@@ -203,20 +204,20 @@ struct CSCreateRoom : Header
 // SCJoinRoom
 // Param:
 //  bool success
-//  uint64 hostID
+//  uint32 hostID
 // Brief:
 //  서버 방 입장 승인 및 방 정보 제공
 struct SCJoinRoom : Header
 {
 	bool success{ false };
-	uint64 hostID{};
-	uint64 MyID{};
+	uint32 hostID{};
+	uint32 myID{};
 	SCJoinRoom() = default;
-	SCJoinRoom(const bool in_success, const uint64 in_hostID = 0, const uint64 in_myID = 0) :
+	SCJoinRoom(const bool in_success, const uint32 in_hostID = 0, const uint32 in_myID = 0) :
 		Header{ sizeof(SCJoinRoom), PacketType::SC_JOIN_ROOM },
 		success{ in_success },
 		hostID{ in_hostID },
-		MyID{ in_myID }
+		myID{ in_myID }
 	{
 	}
 };
@@ -240,14 +241,14 @@ struct CSJoinRoom : Header
 
 // SCReady
 // Param:
-//  uint64 id
+//  uint32 id
 //  bool ready
 struct SCReady : Header
 {
-	uint64 id{};
+	uint32 id{};
 	bool ready{ false };
 	SCReady() = default;
-	SCReady(const uint64 in_id, const bool in_ready) :
+	SCReady(const uint32 in_id, const bool in_ready) :
 		Header{ sizeof(SCReady), PacketType::SC_READY },
 		id{ in_id },
 		ready{ in_ready }
@@ -300,15 +301,15 @@ struct CSStartGame : Header
 
 // SCChat
 // Param:
-//  uint64 보낸 사람의 id
+//  uint32 보낸 사람의 id
 // Brief:
 //  [ 가변 크기 패킷 ]
 //  각 클라이언트에 채팅 메시지를 전달하는 패킷. 채팅 메시지를 뒤에 이어붙인다.
 struct SCChat : Header
 {
-	uint64 id{};
+	uint32 id{};
 	SCChat() = default;
-	SCChat(const uint64 in_id, const uint16 in_size) :
+	SCChat(const uint32 in_id, const uint16 in_size) :
 		Header{ static_cast<uint16>(sizeof(SCChat) + in_size), PacketType::SC_CHAT },
 		id{ in_id }
 	{
@@ -330,7 +331,7 @@ struct CSChat : Header
 };
 
 // Param:
-//  uint64 objectID
+//  uint32 objectID
 //  Vec3f pos
 //  Vec3f dir
 //  PlayerType type
@@ -339,13 +340,13 @@ struct CSChat : Header
 //  클라이언트 로그인 요청
 struct SCSpawnPlayer : Header
 {
-	uint64 id{};
+	uint32 id{};
 	Vec3f pos{};
 	Vec3f dir{};
 	PlayerType type{ PlayerType::None };
 
 	SCSpawnPlayer() = default;
-	SCSpawnPlayer(const uint64 in_id, const Vec3f& in_pos, const Vec3f& in_dir, const PlayerType in_type = PlayerType::None) :
+	SCSpawnPlayer(const uint32 in_id, const Vec3f& in_pos, const Vec3f& in_dir, const PlayerType in_type = PlayerType::None) :
 		Header{ sizeof(SCSpawnPlayer), PacketType::SC_SPAWN_PLAYER },
 		id{ in_id },
 		pos{ in_pos },
@@ -357,9 +358,9 @@ struct SCSpawnPlayer : Header
 
 struct SCDespawnPlayer : Header
 {
-	uint64 id{};
+	uint32 id{};
 	SCDespawnPlayer() = default;
-	SCDespawnPlayer(const uint64 in_id) :
+	SCDespawnPlayer(const uint32 in_id) :
 		Header{ sizeof(SCDespawnPlayer), PacketType::SC_DESPAWN_PLAYER },
 		id{ in_id }
 	{
@@ -396,18 +397,18 @@ struct SCDespawnObject : Header
 };
 
 // Param:
-//  uint64 id
+//  uint32 id
 //  Vec3f pos
 //  Vec3f dir
 struct SCMovePlayer : Header
 {
-	uint64 id{};
+	uint32 id{};
 	Vec3f pos{};
 	Vec3f dir{};
 	uint8 state{};
 
 	SCMovePlayer() = default;
-	SCMovePlayer(const uint64 in_id, const Vec3f& in_pos, const Vec3f& in_dir, const uint8 in_state) :
+	SCMovePlayer(const uint32 in_id, const Vec3f& in_pos, const Vec3f& in_dir, const uint8 in_state) :
 		Header{ sizeof(SCMovePlayer), PacketType::SC_MOVE_PLAYER },
 		id{ in_id },
 		pos{ in_pos },
@@ -440,14 +441,14 @@ struct CSMovePlayer : Header
 
 
 // Param:
-//  uint64 id
+//  uint32 id
 //  Vec3f pos
 struct SCTeleport: Header
 {
-	uint64 id{};
+	uint32 id{};
 	Vec3f pos{};
 	SCTeleport() = default;
-	SCTeleport(const uint64 in_id, const Vec3f& in_pos) :
+	SCTeleport(const uint32 in_id, const Vec3f& in_pos) :
 		Header{ sizeof(SCTeleport), PacketType::SC_TELEPORT },
 		id{ in_id },
 		pos{ in_pos }
@@ -468,21 +469,21 @@ struct CSPickItem : Header
 };
 
 // Param:
-//  uint64 id : 아이템을 사용하는 주체 id
-//  uint64 targetID : 아이템을 적용하는 대상
+//  uint32 id : 아이템을 사용하는 주체 id
+//  uint32 targetID : 아이템을 적용하는 대상
 //  ItemType itemType : 사용하는 아이템의 타입, 실패 시 ItemType::None 반환
 //  float Stamina: 아이템 사용 이후의 사용자 스테미나
 //  
 //  
 struct SCUseItem : Header
 {
-	uint64 id{};
-	uint64 targetID{};
+	uint32 id{};
+	uint32 targetID{};
 
 	ItemType itemType{ ItemType::None };
 
 	SCUseItem() = default;
-	SCUseItem(const uint64 in_id, const uint64 in_targetID, const ItemType in_itemType) :
+	SCUseItem(const uint32 in_id, const uint32 in_targetID, const ItemType in_itemType) :
 		Header{ sizeof(SCUseItem), PacketType::SC_USE_ITEM },
 		id{ in_id },
 		targetID{ in_targetID },
@@ -491,17 +492,38 @@ struct SCUseItem : Header
 	}
 };
 
+// SCSpawnItem
+// Param:
+//  uint32 itemID
+//  ItemType itemType
+// Brief:
+//  아이템을 맵에 스폰하는 패킷
+struct SCSpawnItem : Header
+{
+	uint32 itemID{};
+	Vec3f pos{};
+	ItemType itemType{ ItemType::None };
+
+	SCSpawnItem() = default;
+	SCSpawnItem(const uint32 in_itemID, const Vec3f& in_pos, const ItemType in_itemType) :
+		Header{ sizeof(SCSpawnItem), PacketType::SC_SPAWN_ITEM },
+		itemID{ in_itemID },
+		pos{ in_pos },	
+		itemType{ in_itemType }
+	{
+	}
+};
 
 // Param:
-//  uint64 targetID : 아이템을 적용하는 대상
+//  uint32 targetID : 아이템을 적용하는 대상
 //  ItemType itemType : 사용하는 아이템의 타입
 struct CSUseItem : Header
 {
-	uint64 targetID{};
+	uint32 targetID{};
 	ItemType itemType{ ItemType::None };
 	
 	CSUseItem() = default;
-	CSUseItem(const uint64 in_targetID, const ItemType in_itemType) :
+	CSUseItem(const uint32 in_targetID, const ItemType in_itemType) :
 		Header{ sizeof(CSUseItem), PacketType::CS_USE_ITEM },
 		targetID{ in_targetID },
 		itemType{ in_itemType }
@@ -509,17 +531,16 @@ struct CSUseItem : Header
 	}
 };
 
-
 struct SCStatusUpdate : Header
 {
-	uint64 id{};
+	uint32 id{};
 	float hp{};
 	float stamina{};
 	float bullet{};
 	float gold{};
 	float armor{};
 	SCStatusUpdate() = default;
-	SCStatusUpdate(const uint64 in_id, const float in_hp, const float in_stamina, const float in_bullet, const float in_gold, const float in_armor) :
+	SCStatusUpdate(const uint32 in_id, const float in_hp, const float in_stamina, const float in_bullet, const float in_gold, const float in_armor) :
 		Header{ sizeof(SCStatusUpdate), PacketType::SC_STATUS_UPDATE },
 		id{ in_id },
 		hp{ in_hp },

@@ -33,6 +33,5 @@ private:
 	std::atomic<uint32> _roomCounter{ 0 };
 	
 	std::unordered_map<uint32, std::shared_ptr<Room>> _rooms{};
-	std::unordered_map<uint64, std::shared_ptr<Player>> _players{};
 };
 

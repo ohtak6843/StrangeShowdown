@@ -98,7 +98,8 @@ void Room::HandleReady(const SessionPtr session, const Common::CSReady& packet)
 		return;
 	}
 	
-	auto my_player{ session->GetPlayer() };
+	auto my_player_weak{ session->GetPlayer() };
+	auto my_player{ my_player_weak.lock() };
 	if (my_player == nullptr)
 	{
 		return;
@@ -120,7 +121,9 @@ void Room::HandleReady(const SessionPtr session, const Common::CSReady& packet)
 void Room::HandleStart(const SessionPtr session)
 {
 	// 예외 처리
-	auto my_player{ session->GetPlayer() };
+	auto my_player_weak{ session->GetPlayer() };
+	auto my_player{ my_player_weak.lock() };
+
 	if (my_player == nullptr)
 	{
 		return;
@@ -201,7 +204,8 @@ void Room::HandleStart(const SessionPtr session)
 
 void Room::HandleChat(const SessionPtr session, const Common::CSChat& packet, const uint8* payload, const uint16 payload_size)
 {
-	auto my_player{ session->GetPlayer() };
+	auto my_player_weak{ session->GetPlayer() };
+	auto my_player{ my_player_weak.lock() };
 	if (my_player == nullptr)
 	{
 		return;
@@ -235,7 +239,7 @@ void Room::OnTurnEnded()
 	// 턴 종료시 처리
 	++_currentTurn;
 
-	// 지연 작업 추가
+	// 다음 턴 지연 작업 추가
 	Job timer_job{ [this]() {
 		OnTurnEnded();
 	} };
@@ -256,6 +260,14 @@ void Room::OnTurnEnded()
 #ifdef DEBUG
 	std::println("Turn {} ended. Next turn will start in {} seconds.", _currentTurn, _turnTime);
 #endif // DEBUG
+
+	// 턴 종료 시 로직
+
+	// 아이템 추가
+	//Common::SCSpawnItem spawn_item_packet{
+	//	0, // temp
+	//	Vec3f{ 0.f, 0.f, 0.f }, // temp
+	//};
 
 }
 
@@ -315,7 +327,8 @@ void Room::HandleUseItem(const SessionPtr session, const Common::CSUseItem& pack
 		return;
 	}
 
-	auto my_player{ session->GetPlayer() };
+	auto my_player_weak{ session->GetPlayer() };
+	auto my_player{ my_player_weak.lock() };
 	if (nullptr == my_player)
 	{
 		return;

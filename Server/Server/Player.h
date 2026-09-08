@@ -63,6 +63,9 @@ public:
 	// player type 변경. clear가 true면 type 변경과 함께 Clear()도 실행
 	void ChangePlayerType(const Common::PlayerType type, const bool clear = true);
 
+	void RemoveFromRoom();
+
+
 // item section
 
 	// 아이템을 사용 가능한지 여부 검사하고, 가능 시 사용 처리까지 하는 메서드.
@@ -89,12 +92,6 @@ public:
 	void BroadcastStatusUpdate();
 
 
-
-
-public:	
-	
-
-
 	// --
 	// handler method
 	// --
@@ -116,7 +113,7 @@ public:
 
 	uint8 GetAnimationState() const { return _animationState; }
 
-	Common::PlayerType GetType() const { return _type; }
+	Common::PlayerType GetType() const { return _playerType; }
 
 	bool GetReady() const { return _ready; }
 	void SetReady(const bool ready) { _ready = ready; }
@@ -132,7 +129,6 @@ private:
 
 	// move
 
-	Vec3f _position{};
 	Vec3f _direction{};
 	uint8 _animationState{};
 
@@ -152,7 +148,7 @@ private:
 	// --
 
 private:
-	Common::PlayerType _type{ Common::PlayerType::None };
+	Common::PlayerType _playerType{ Common::PlayerType::None };
 	SessionPtr _ownerSession{ nullptr };
 	std::weak_ptr<Room> _room{};
 

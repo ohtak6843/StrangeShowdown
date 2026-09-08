@@ -78,6 +78,14 @@ void Session::OnRecvCompleted(const uint32 recieved_bytes)
 
 	// 이전 recv 작업 참조 해제
 	ReleaseRef();
+
+	// 방 업데이트
+	// todo: thread unsafe
+	auto room{ _room.lock() };
+	if (nullptr != room)
+	{
+		room->Update();
+	}
 }
 
 void Session::DoSend(const SendBuffer& data)
@@ -168,14 +176,15 @@ void Session::ReassemblePacket()
 		
 		
 		// todo: thread unsafe
-		if (nullptr == _room)
+		auto room{ _room.lock() };
+		if (nullptr == room)
 		{
 			PacketHandler::HandlePacket(shared_from_this(), _recvBuffer);
 		}
 		else
 		{
-			Job job{ [this]() { PacketHandler::HandlePacket(shared_from_this(), _recvBuffer); } };
-			_room->PushJob(job);
+			Job job{ [this, room]() { PacketHandler::HandlePacket(shared_from_this(), _recvBuffer); } };
+			room->PushJob(job);
 		}
 
 		// 이 핸들패킷은 멀티스레드.
@@ -212,13 +221,15 @@ void Session::ReleaseRef()
 			closesocket(_clientSocket);
 		}
 
-		if (nullptr != _room)
+		auto player{ _player.lock() };
+		if (nullptr != player)
 		{
-			// todo:: thread unsafe
-			_room->RemovePlayer(_sessionID);
+			player->RemoveFromRoom();
 		}
+
 		std::println("Session {} ended.", _sessionID);
 
+		// todo: 세션 후처리
 	}
 }
 

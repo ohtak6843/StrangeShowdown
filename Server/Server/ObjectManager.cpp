@@ -9,13 +9,13 @@ void ObjectManager::Init()
 {
 	for(auto& [type, count] : _poolConfig)
 	{
-		auto type_ull{ static_cast<size_t>(type)};
+		auto type_ull{ static_cast<uint64>(type)};
 		if (type_ull >= _objectPool.size() || type_ull < 0)
 		{
 			continue;
 		}
 		auto& pool{ _objectPool[type_ull] };
-		for (size_t i = 0; i < count; ++i)
+		for (uint64 i{}; i < count; ++i)
 		{
 			switch (type)
 			{

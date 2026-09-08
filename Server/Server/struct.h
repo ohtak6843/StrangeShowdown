@@ -52,11 +52,3 @@ struct Vec2f
 		return x * rhs.x + y * rhs.y;
 	}
 };
-
-enum class IOState
-{
-	NONE,
-	CONNECT,
-	INGAME,
-	DISCONNECT
-};

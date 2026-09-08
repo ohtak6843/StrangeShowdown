@@ -5,22 +5,17 @@
 * 필요한 객체 및 메모리를 관리하는 매니저 클래스.
 **/
 
-enum class ObjectType : uint8
-{
-	Session,
-	Player,
-	Room,
-	END,
-};
-
 class Session;
 class Player;
 class Room;
+class Item;
 
+// ObjectTypeTraits를 통해 ObjectType 지정
 template<typename T> struct ObjectTypeTraits;
 template<> struct ObjectTypeTraits<Session> { static constexpr ObjectType Type{ ObjectType::Session }; };
 template<> struct ObjectTypeTraits<Player> { static constexpr ObjectType Type{ ObjectType::Player }; };
 template<> struct ObjectTypeTraits<Room> { static constexpr ObjectType Type{ ObjectType::Room }; };
+template<> struct ObjectTypeTraits<Item> { static constexpr ObjectType Type{ ObjectType::Item }; };
 
 class ObjectManager
 {
@@ -50,7 +45,7 @@ public:
 		return obj;
 	}
 
-	// release 하기 전 반드시 Reset 호출
+	// release 하기 전 반드시 객체 초기화 해주어야 함.
 	template<typename T>
 	void Release(std::shared_ptr<T> obj)
 	{
@@ -65,7 +60,8 @@ private:
 	const std::vector<std::pair<ObjectType, size_t>> _poolConfig{
 		{ ObjectType::Session, 1000 },
 		{ ObjectType::Player, 1000 },
-		{ ObjectType::Room, 100 }
+		{ ObjectType::Room, 100 },
+		{ ObjectType::Item, 1000 },
 	};
 
 	std::array<ObjectPool, static_cast<size_t>(ObjectType::END)> _objectPool{};

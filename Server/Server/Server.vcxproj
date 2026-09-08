@@ -132,6 +132,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="IOCP.cpp" />
+    <ClCompile Include="Item.cpp" />
     <ClCompile Include="Job.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Object.cpp" />
@@ -151,6 +152,7 @@
     <ClInclude Include="..\..\Common\Source\CommonNamespace.h" />
     <ClInclude Include="..\..\Common\Source\Protocol.h" />
     <ClInclude Include="define.h" />
+    <ClInclude Include="Item.h" />
     <ClInclude Include="Job.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="ObjectManager.h" />

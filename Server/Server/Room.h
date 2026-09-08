@@ -19,10 +19,8 @@ class Room : public std::enable_shared_from_this<Room>
 public:
 	// 밀려있는 job을 실행.
 	void Update();
-
 	// jobQueue에 LF로 job을 push
 	void PushJob(Job& job);
-	
 	// 지연된 job을 push
 	void PushDelayedJob(Job& job, const float delayTime);
 
@@ -30,6 +28,7 @@ public:
 	// handler
 	// --
 public:
+
 	// static
 	
 	void HandleCreateRoom(const uint32 roomID, const SessionPtr session, const Common::CSCreateRoom& packet);
@@ -59,14 +58,20 @@ public:
 	bool TryGameEnd();
 
 	// --
+	// object method
+	// -- 
+public:
+	void RemovePlayer(const uint32 playerId) { _players.erase(playerId); }
+	void AddPlayer(const uint32 playerId, const std::shared_ptr<Player>& player) { _players[playerId] = player; }
+	size_t GetPlayerCount() const { return _players.size(); }
+
+
+	// --
 	// network method
 	// -- 
 public:
-	void RemovePlayer(const uint64 playerId) { _players.erase(playerId); }
-	void AddPlayer(const uint64 playerId, const std::shared_ptr<Player>& player) { _players[playerId] = player; }
-	
 	template<typename T>
-	void Broadcast(const T& packet, const uint64 exclude_id = 0)
+	void Broadcast(const T& packet, const uint32 exclude_id = 0)
 	{
 		for (const auto& [other_id, other_player] : _players)
 		{
@@ -86,7 +91,6 @@ public:
 	// getter and setter
 	// --
 public:
-	const std::unordered_map<uint64, std::shared_ptr<Player>>& GetPlayers() const { return _players; }
 
 	bool HasPassword() const { return _hasPassword; }
 	std::string GetPassword() const { return _password; }
@@ -111,11 +115,13 @@ private:
 	// Content
 	// --
 private:
+
 	// 현재 방에 있는 플레이어 object_id : player map
-	std::unordered_map<uint64, std::shared_ptr<Player>> _players{};
+	std::unordered_map<uint32, std::shared_ptr<Player>> _players{};
 	std::unordered_map<uint32, std::shared_ptr<Object>> _objects{};
 
-	// room info
+	// content info
+
 	uint32 _roomID{};
 	std::string _name{};
 	bool _hasPassword{ false };

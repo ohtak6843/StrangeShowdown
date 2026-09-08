@@ -29,7 +29,7 @@ void Player::Init(const std::shared_ptr<Room>& room, const SessionPtr session, c
 
 	}
 
-	SetObjectId(id);
+	_objectId = id;
 	
 	// 캐릭터 배치
 	ChangePlayerType(Common::PlayerType::LobbyPlayer);
@@ -44,6 +44,8 @@ void Player::Clear()
 	_inventory.fill(0);
 	_status = {};
 	_isUsedRepentance = false;
+	_objectId = 0;
+	_objectType = ObjectType::Player;
 }
 
 void Player::ChangePlayerType(const Common::PlayerType type, const bool clear)
@@ -53,7 +55,7 @@ void Player::ChangePlayerType(const Common::PlayerType type, const bool clear)
 		Clear();
 	}
 
-	_type = type;
+	_playerType = type;
 	_status.Init(type);
 
 	// 총과 망치는 기본 지급
@@ -130,7 +132,7 @@ void Player::ApplyItemEffect(const Common::CSUseItem packet, const PlayerPtr tar
 	}
 
 	// 아이템 사용 패킷을 본인 및 다른 플레이어에게 전달.
-	auto my_id{ GetObjectId() };
+	auto my_id{ _objectId };
 
 	// 다른 플레이어에게 전달하는 아이템 사용 패킷
 	Common::SCUseItem use_item_packet_other{
@@ -161,7 +163,7 @@ void Player::ApplyItemEffect(const Common::CSUseItem packet, const PlayerPtr tar
 			}
 
 			const auto& target_status{ target->GetStatus() };
-			auto target_id{ target->GetObjectId() };
+			auto target_id{ target->_objectId };
 			target->BroadcastStatusUpdate();
 
 		}
@@ -225,7 +227,7 @@ void Player::ApplyItemEffect(const Common::CSUseItem packet, const PlayerPtr tar
 void Player::TakeDamage(const float damage)
 {
 	_status.hp -= damage;
-	auto my_id{ GetObjectId() };
+	auto my_id{ _objectId };
 
 	// 체력이 0이 되었을떄 유령 플레이어 생성
 	if (_status.hp <= std::numeric_limits<float>::epsilon())
@@ -253,12 +255,12 @@ void Player::TakeDamage(const float damage)
 			my_id,
 			_position,
 			_direction,
-			_type
+			_playerType
 		};
 
 #ifdef DEBUG
 		std::println("Player {} has become a ghost", my_id);
-		std::println("Player Type: {}", static_cast<int>(_type));
+		std::println("Player Type: {}", static_cast<int>(_playerType));
 
 #endif // DEBUG
 
@@ -286,7 +288,7 @@ void Player::InteractVault()
 				{
 					_status.gold += Common::MapConstants::VaultRewardGold;
 #ifdef DEBUG
-					std::println("Player {} received {} gold from the vault.", GetObjectId(), Common::MapConstants::VaultRewardGold);
+					std::println("Player {} received {} gold from the vault.", _objectId, Common::MapConstants::VaultRewardGold);
 #endif // DEBUG
 				}
 			};
@@ -299,7 +301,7 @@ void Player::InteractVault()
 	else
 	{
 #ifdef DEBUG
-		std::println("Player {} did not receive gold from the vault.", GetObjectId());
+		std::println("Player {} did not receive gold from the vault.", _objectId);
 #endif // DEBUG
 	}
 }
@@ -320,7 +322,7 @@ void Player::InteractPodium()
 		}
 
 #ifdef DEBUG
-		std::println("Player {} received {} gold from the podium.", GetObjectId(), gold);
+		std::println("Player {} received {} gold from the podium.", _objectId, gold);
 #endif // DEBUG
 
 		BroadcastStatusUpdate();
@@ -328,7 +330,7 @@ void Player::InteractPodium()
 	else
 	{
 #ifdef DEBUG
-		std::println("Player {} did not receive gold from the podium.", GetObjectId());
+		std::println("Player {} did not receive gold from the podium.", _objectId);
 #endif // DEBUG
 	}
 }
@@ -350,7 +352,7 @@ void Player::InteractBarTable()
 		}
 
 #ifdef DEBUG
-		std::println("Player {} received {} bullet from the bartable.", GetObjectId(), Common::MapConstants::BarTableRewardStamina);
+		std::println("Player {} received {} bullet from the bartable.", _objectId, Common::MapConstants::BarTableRewardStamina);
 #endif // DEBUG
 
 		BroadcastStatusUpdate();
@@ -358,7 +360,7 @@ void Player::InteractBarTable()
 	else
 	{
 #ifdef DEBUG
-		std::println("Player {} did not receive bullets from the bar table.", GetObjectId());
+		std::println("Player {} did not receive bullets from the bar table.", _objectId);
 #endif // DEBUG
 	}
 }
@@ -385,7 +387,7 @@ void Player::InteractSignPost()
 				_status.hp += hp_delta;
 
 #ifdef DEBUG
-				std::println("Player {} received hp change: {}.", GetObjectId(), hp_delta);
+				std::println("Player {} received hp change: {}.", _objectId, hp_delta);
 #endif // DEBUG
 			}
 			break;
@@ -397,7 +399,7 @@ void Player::InteractSignPost()
 				_status.stamina += stamina_delta;
 
 #ifdef DEBUG
-				std::println("Player {} received stamina change: {}.", GetObjectId(), stamina_delta);
+				std::println("Player {} received stamina change: {}.", _objectId, stamina_delta);
 #endif // DEBUG
 			}
 			break;
@@ -408,7 +410,7 @@ void Player::InteractSignPost()
 				_status.bullet += 1;
 
 #ifdef DEBUG
-				std::println("Player {} received 1 bullet from the sign post.", GetObjectId());
+				std::println("Player {} received 1 bullet from the sign post.", _objectId);
 #endif // DEBUG
 			}
 			break;
@@ -427,7 +429,7 @@ void Player::InteractSignPost()
 	else
 	{
 #ifdef DEBUG
-		std::println("Player {} did not use the sign post.", GetObjectId());
+		std::println("Player {} did not use the sign post.", _objectId);
 #endif // DEBUG
 	}
 }
@@ -435,7 +437,7 @@ void Player::InteractSignPost()
 void Player::BroadcastStatusUpdate()
 {
 	Common::SCStatusUpdate status_update_packet{
-		GetObjectId(),
+		_objectId,
 		_status.hp,
 		_status.stamina,
 		_status.bullet,
@@ -454,7 +456,7 @@ void Player::HandleMove(const Common::CSMovePlayer& packet)
 	_direction = packet.dir;
 	_animationState = packet.state;
 	
-	auto my_id{ GetObjectId() };
+	auto my_id{ _objectId };
 
 	Common::SCMovePlayer move_object_packet{
 		my_id,
@@ -479,34 +481,34 @@ void Player::HandlePickItem(const Common::CSPickItem& packet)
 
 void Player::HandleInteractMapObject(const Common::CSInteractMapObject& packet)
 {
-	std::println("Player {} interacted with map object {}.", GetObjectId(), static_cast<int>(packet.objectType));
+	std::println("Player {} interacted with map object {}.", _objectId, static_cast<int>(packet.objectType));
 	switch (packet.objectType)
 	{
 		case Common::MapObjectType::BankVault:
 		{
 			// 금고 상호작용 처리
-			std::println("Player {} is interacting with the Bank Vault.", GetObjectId());
+			std::println("Player {} is interacting with the Bank Vault.", _objectId);
 			InteractVault();
 		}
 		break;
 		case Common::MapObjectType::ChurchOldPodium:
 		{
 			// 교회 구식 연단 상호작용 처리
-			std::println("Player {} is interacting with the Church Old Podium.", GetObjectId());
+			std::println("Player {} is interacting with the Church Old Podium.", _objectId);
 			InteractPodium();
 		}
 		break;
 		case Common::MapObjectType::BarTable:
 		{
 			// 바 테이블 상호작용 처리
-			std::println("Player {} is interacting with the Bar Table.", GetObjectId());
+			std::println("Player {} is interacting with the Bar Table.", _objectId);
 			InteractBarTable();
 		}
 		break;
 		case Common::MapObjectType::StationSignPost:
 		{
 			// 역 간판 상호작용 처리
-			std::println("Player {} is interacting with the Station Sign Post.", GetObjectId());
+			std::println("Player {} is interacting with the Station Sign Post.", _objectId);
 			InteractSignPost();
 		}
 		break;
@@ -523,4 +525,13 @@ int Player::GetItemCount(const Common::ItemType item_type) const
 		return 0;
 	}
 	return _inventory[static_cast<size_t>(item_type)];
+}
+
+void Player::RemoveFromRoom()
+{
+	auto room{ _room.lock() };
+	if (nullptr != room)
+	{
+		room->RemovePlayer(GetObjectId());
+	}
 }

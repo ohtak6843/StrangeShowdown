@@ -66,6 +66,7 @@
     <ClCompile Include="Object.cpp">
       <Filter>Game\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Item.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IOCP.h">
@@ -128,5 +129,6 @@
     <ClInclude Include="Object.h">
       <Filter>Game\Object</Filter>
     </ClInclude>
+    <ClInclude Include="Item.h" />
   </ItemGroup>
 </Project>

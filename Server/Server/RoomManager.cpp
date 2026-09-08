@@ -66,7 +66,7 @@ std::vector<Common::RoomInfo> RoomManager::GetRoomList()
 	{
 		Common::RoomInfo info{};
 		info.roomId = room_id;
-		info.currentPlayerCount = static_cast<uint8>(room->GetPlayers().size());
+		info.currentPlayerCount = static_cast<uint8>(room->GetPlayerCount());
 		info.hasPassword = room->HasPassword();
 		strcpy_s(info.name, room->GetName().c_str());
 		room_list.push_back(info);
