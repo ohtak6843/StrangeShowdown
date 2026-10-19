@@ -62,7 +62,7 @@ public:
 	// -- 
 public:
 	void RemovePlayer(const uint32 playerId) { _players.erase(playerId); }
-	void AddPlayer(const uint32 playerId, const std::shared_ptr<Player>& player) { _players[playerId] = player; }
+	// void AddPlayer(const uint32 playerId, const std::shared_ptr<Player>& player) { _players[playerId] = player; }
 	size_t GetPlayerCount() const { return _players.size(); }
 
 

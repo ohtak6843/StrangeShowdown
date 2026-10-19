@@ -37,6 +37,7 @@ void Room::HandleJoinRoom(const SessionPtr session, const Common::CSJoinRoom& pa
 
 
 	// 플레이어 생성
+	// todo: overflow 처리
 	auto my_id{ _currentId++ };
 	auto my_player{ GET_SINGLE(ObjectManager)->Pop<Player>() };
 
@@ -224,7 +225,7 @@ void Room::HandleChat(const SessionPtr session, const Common::CSChat& packet, co
 
 	// 직렬화
 	auto buffer{ Serializer::Serialize(chat_packet, additional_data) };
-
+	
 	// 모든 다른 플레이어에게 직렬화된 데이터 전송
 	Broadcast(buffer, my_id);
 }

@@ -338,7 +338,7 @@ void USTGameInstance::StartGame()
 
 void USTGameInstance::UseItem(const uint64 TargetID, const Common::ItemType ItemType)
 {
-	Common::CSUseItem UseItemPacket{ TargetID, ItemType };
+	Common::CSUseItem UseItemPacket{ static_cast<uint32>(TargetID), ItemType };
 	auto Packet{ STSerializer::Serialize(UseItemPacket) };
 	SendPacket(Packet);
 	UE_LOG(LogTemp, Log, TEXT("UseItem called: ItemType=%d"), static_cast<uint32>(ItemType));

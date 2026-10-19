@@ -265,9 +265,9 @@ void USTDataManager::HandleJoinRoom(const Common::SCJoinRoom& Packet)
 {
 	// 정보 저장
 	HostID = Packet.hostID;
-	MyPlayerInfo.ID = Packet.MyID;
+	MyPlayerInfo.ID = Packet.myID;
 	MyPlayerInfo.bIsHost = (MyPlayerInfo.ID == HostID);
-	PlayerInfoMap.Add(Packet.MyID, MyPlayerInfo);
+	PlayerInfoMap.Add(Packet.myID, MyPlayerInfo);
 	bIsInGame = false;
 }
 

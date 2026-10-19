@@ -44,7 +44,6 @@ void Player::Clear()
 	_inventory.fill(0);
 	_status = {};
 	_isUsedRepentance = false;
-	_objectId = 0;
 	_objectType = ObjectType::Player;
 }
 
@@ -455,11 +454,9 @@ void Player::HandleMove(const Common::CSMovePlayer& packet)
 	_position = packet.pos;
 	_direction = packet.dir;
 	_animationState = packet.state;
-	
-	auto my_id{ _objectId };
 
 	Common::SCMovePlayer move_object_packet{
-		my_id,
+		_objectId,
 		_position,
 		_direction,
 		_animationState
@@ -467,7 +464,7 @@ void Player::HandleMove(const Common::CSMovePlayer& packet)
 
 	if (auto room{ _room.lock() }; nullptr != room)
 	{
-		room->Broadcast(move_object_packet, my_id);
+		room->Broadcast(move_object_packet, _objectId);
 	}
 }
 
